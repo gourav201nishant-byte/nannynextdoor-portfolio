@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NannyNextDoor — Design Thinking Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0f1e35;
+    --navy-mid: #1a2b4a;
+    --teal: #2a7f7f;
+    --teal-light: #3aa0a0;
+    --coral: #e8614a;
+    --amber: #f5a623;
+    --off-white: #f0ece4;
+    --grey: #8a9bb0;
+    --card-bg: #162035;
+    --line: rgba(255,255,255,0.08);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--navy);
+    color: var(--off-white);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    position: fixed; width: 10px; height: 10px;
+    background: var(--teal); border-radius: 50%;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: transform 0.1s, background 0.2s;
+  }
+  .cursor-ring {
+    position: fixed; width: 36px; height: 36px;
+    border: 1.5px solid var(--teal-light);
+    border-radius: 50%; pointer-events: none; z-index: 9998;
+    transform: translate(-50%,-50%);
+    transition: transform 0.18s ease, width 0.2s, height 0.2s, border-color 0.2s;
+    opacity: 0.6;
+  }
+  body:hover .cursor { opacity: 1; }
+
+  /* Noise grain overlay */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 1000; opacity: 0.4;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 500;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 48px;
+    background: linear-gradient(to bottom, rgba(15,30,53,0.98), transparent);
+    transition: background 0.4s;
+  }
+  nav.scrolled { background: rgba(15,30,53,0.97); border-bottom: 1px solid var(--line); }
+  .nav-logo { font-family: 'Playfair Display', serif; font-size: 1.1rem; letter-spacing: 0.05em; color: var(--off-white); text-decoration: none; }
+  .nav-logo span { color: var(--teal); }
+  .nav-links { display: flex; gap: 32px; list-style: none; }
+  .nav-links a { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--grey); text-decoration: none; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--teal-light); }
+  .nav-stage { font-family: 'DM Mono', monospace; font-size: 0.7rem; color: var(--teal); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh; display: flex; flex-direction: column;
+    justify-content: flex-end; padding: 0 48px 80px;
+    position: relative; overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 70% 30%, rgba(42,127,127,0.12) 0%, transparent 60%),
+                radial-gradient(ellipse 50% 50% at 20% 80%, rgba(232,97,74,0.06) 0%, transparent 50%),
+                var(--navy);
+  }
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image: linear-gradient(var(--line) 1px, transparent 1px),
+                      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%);
+  }
+  .hero-eyebrow {
+    font-family: 'DM Mono', monospace; font-size: 0.72rem;
+    color: var(--teal); letter-spacing: 0.2em; text-transform: uppercase;
+    margin-bottom: 20px; opacity: 0; animation: fadeUp 0.8s 0.2s forwards;
+  }
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3.5rem, 8vw, 7rem);
+    font-weight: 900; line-height: 0.95;
+    color: var(--off-white); position: relative; z-index: 2;
+    opacity: 0; animation: fadeUp 0.9s 0.4s forwards;
+  }
+  .hero-title em { color: var(--teal); font-style: italic; }
+  .hero-subtitle {
+    margin-top: 28px; font-size: 1.05rem; font-weight: 300;
+    color: var(--grey); max-width: 560px; line-height: 1.7;
+    opacity: 0; animation: fadeUp 0.9s 0.6s forwards;
+  }
+  .hero-meta {
+    display: flex; gap: 40px; margin-top: 48px;
+    opacity: 0; animation: fadeUp 0.9s 0.8s forwards;
+  }
+  .hero-meta-item { display: flex; flex-direction: column; gap: 4px; }
+  .hero-meta-label { font-family: 'DM Mono', monospace; font-size: 0.65rem; color: var(--teal); letter-spacing: 0.15em; text-transform: uppercase; }
+  .hero-meta-value { font-size: 0.9rem; color: var(--off-white); }
+  .hero-scroll {
+    position: absolute; bottom: 32px; right: 48px;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    opacity: 0; animation: fadeUp 1s 1.2s forwards;
+  }
+  .hero-scroll span { font-family: 'DM Mono', monospace; font-size: 0.6rem; color: var(--grey); letter-spacing: 0.15em; writing-mode: vertical-rl; }
+  .scroll-line { width: 1px; height: 60px; background: linear-gradient(to bottom, var(--teal), transparent); animation: scrollPulse 2s infinite; }
+
+  /* STAGE NAV PILLS */
+  .stage-nav {
+    display: flex; justify-content: center; gap: 12px;
+    padding: 40px 48px 0; position: relative; z-index: 10;
+  }
+  .stage-pill {
+    padding: 8px 20px; border-radius: 50px;
+    font-family: 'DM Mono', monospace; font-size: 0.68rem;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    border: 1px solid var(--line); color: var(--grey);
+    background: transparent; cursor: pointer;
+    transition: all 0.25s; text-decoration: none;
+  }
+  .stage-pill:hover, .stage-pill.active { color: var(--navy); background: var(--teal); border-color: var(--teal); }
+  .stage-pill[data-stage="define"]:hover, .stage-pill[data-stage="define"].active { background: var(--coral); border-color: var(--coral); }
+  .stage-pill[data-stage="ideate"]:hover, .stage-pill[data-stage="ideate"].active { background: var(--amber); border-color: var(--amber); color: var(--navy); }
+  .stage-pill[data-stage="prototype"]:hover, .stage-pill[data-stage="prototype"].active { background: var(--navy-mid); border-color: var(--off-white); color: var(--off-white); }
+
+  /* SECTIONS */
+  section { padding: 100px 48px; position: relative; }
+  .section-eyebrow {
+    font-family: 'DM Mono', monospace; font-size: 0.7rem;
+    color: var(--teal); letter-spacing: 0.2em; text-transform: uppercase;
+    margin-bottom: 16px; display: flex; align-items: center; gap: 12px;
+  }
+  .section-eyebrow::before { content: ''; display: block; width: 32px; height: 1px; background: var(--teal); }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 700;
+    line-height: 1.1; margin-bottom: 20px;
+  }
+  .section-divider { width: 60px; height: 3px; background: var(--teal); margin: 24px 0; border-radius: 2px; }
+
+  /* EMPATHIZE */
+  #empathize { background: var(--navy); }
+  .empathize-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 60px; align-items: start; }
+  .stat-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .stat-card {
+    background: var(--card-bg); border: 1px solid var(--line);
+    border-radius: 12px; padding: 24px;
+    transition: transform 0.3s, border-color 0.3s;
+    position: relative; overflow: hidden;
+  }
+  .stat-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0;
+    height: 3px; background: var(--teal);
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 0.4s;
+  }
+  .stat-card:hover { transform: translateY(-4px); border-color: rgba(42,127,127,0.4); }
+  .stat-card:hover::before { transform: scaleX(1); }
+  .stat-card-icon { font-size: 1.4rem; margin-bottom: 12px; }
+  .stat-card-value { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 700; color: var(--off-white); }
+  .stat-card-label { font-size: 0.8rem; color: var(--grey); margin-top: 4px; font-family: 'DM Mono', monospace; letter-spacing: 0.08em; }
+  .stat-card.coral::before { background: var(--coral); }
+  .stat-card.amber::before { background: var(--amber); }
+  .stat-card.purple::before { background: #8b5ea3; }
+
+  .insight-list { display: flex; flex-direction: column; gap: 16px; }
+  .insight-item {
+    background: var(--card-bg); border: 1px solid var(--line);
+    border-radius: 10px; padding: 18px 20px;
+    display: grid; grid-template-columns: 120px 1fr; gap: 16px;
+    align-items: start; transition: border-color 0.3s;
+  }
+  .insight-item:hover { border-color: rgba(42,127,127,0.3); }
+  .insight-key { font-family: 'DM Mono', monospace; font-size: 0.7rem; color: var(--teal); letter-spacing: 0.1em; text-transform: uppercase; padding-top: 2px; }
+  .insight-val { font-size: 0.9rem; line-height: 1.6; color: var(--grey); }
+
+  .theatre-section { margin-top: 60px; }
+  .theatre-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 24px; }
+  .theatre-card {
+    background: var(--card-bg); border: 1px solid var(--line);
+    border-radius: 14px; padding: 28px; position: relative; overflow: hidden;
+    transition: transform 0.3s;
+  }
+  .theatre-card:hover { transform: translateY(-6px); }
+  .theatre-badge {
+    font-family: 'DM Mono', monospace; font-size: 0.62rem;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    padding: 5px 12px; border-radius: 50px; display: inline-block;
+    margin-bottom: 16px;
+  }
+  .badge-teal { background: rgba(42,127,127,0.2); color: var(--teal-light); border: 1px solid rgba(42,127,127,0.3); }
+  .badge-coral { background: rgba(232,97,74,0.15); color: #f08070; border: 1px solid rgba(232,97,74,0.3); }
+  .badge-amber { background: rgba(245,166,35,0.15); color: #f5c060; border: 1px solid rgba(245,166,35,0.3); }
+  .theatre-card h4 { font-family: 'Playfair Display', serif; font-size: 1.1rem; margin-bottom: 10px; }
+  .theatre-card p { font-size: 0.85rem; color: var(--grey); line-height: 1.65; }
+
+  /* DEFINE */
+  #define { background: linear-gradient(to bottom, var(--navy), #111827); }
+  #define .section-eyebrow { color: var(--coral); }
+  #define .section-eyebrow::before { background: var(--coral); }
+  #define .section-divider { background: var(--coral); }
+
+  .cjm-container { margin-top: 48px; }
+  .cjm-chart {
+    background: var(--card-bg); border: 1px solid var(--line);
+    border-radius: 16px; padding: 40px 32px 24px;
+    position: relative; overflow: hidden;
+  }
+  .cjm-svg-wrap { width: 100%; height: 200px; }
+  .cjm-stages {
+    display: grid; grid-template-columns: repeat(6, 1fr);
+    margin-top: 12px; padding: 0 10px;
+  }
+  .cjm-stage-label {
+    font-family: 'DM Mono', monospace; font-size: 0.62rem;
+    color: var(--grey); text-align: center; letter-spacing: 0.06em;
+  }
+  .cjm-stage-label.peak { color: var(--coral); font-weight: 500; }
+  .cjm-annotation {
+    background: rgba(232,97,74,0.12); border: 1px solid rgba(232,97,74,0.35);
+    border-radius: 8px; padding: 12px 16px; margin-top: 20px;
+    display: flex; gap: 12px; align-items: flex-start;
+  }
+  .annotation-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--coral); margin-top: 5px; flex-shrink: 0; }
+  .annotation-text { font-size: 0.85rem; color: var(--grey); line-height: 1.6; }
+  .annotation-text strong { color: var(--coral); }
+
+  .pov-card {
+    background: linear-gradient(135deg, rgba(42,127,127,0.08), rgba(42,127,127,0.02));
+    border: 1px solid rgba(42,127,127,0.25); border-radius: 16px;
+    padding: 40px; margin-top: 40px; position: relative;
+  }
+  .pov-card::before {
+    content: '"'; font-family: 'Playfair Display', serif;
+    font-size: 8rem; color: var(--teal); opacity: 0.15;
+    position: absolute; top: -20px; left: 24px; line-height: 1;
+  }
+  .pov-card p {
+    font-family: 'Playfair Display', serif; font-size: 1.2rem;
+    line-height: 1.7; color: var(--off-white); font-style: italic;
+    position: relative; z-index: 1;
+  }
+
+  .hmw-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 40px; }
+  .hmw-card {
+    background: var(--card-bg); border: 1px solid var(--line);
+    border-radius: 12px; padding: 22px 24px;
+    border-left: 3px solid var(--coral);
+    transition: background 0.3s, transform 0.3s;
+  }
+  .hmw-card:hover { background: #1c2940; transform: translateX(4px); }
+  .hmw-label { font-family: 'DM Mono', monospace; font-size: 0.62rem; color: var(--coral); letter-spacing: 0.12em; margin-bottom: 8px; }
+  .hmw-card p { font-size: 0.88rem; line-height: 1.6; color: var(--grey); }
+
+  /* IDEATE */
+  #ideate { background: #111827; }
+  #ideate .section-eyebrow { color: var(--amber); }
+  #ideate .section-eyebrow::before { background: var(--amber); }
+  #ideate .section-divider { background: var(--amber); }
+
+  .mindmap-container {
+    background: var(--card-bg); border: 1px solid var(--line);
+    border-radius: 20px; padding: 32px; margin-top: 40px;
+    position: relative; overflow: hidden;
+  }
+  .mindmap-canvas { width: 100%; height: 420px; display: block; }
+
+  .idea-clusters { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 32px; }
+  .cluster-card {
+    background: var(--card-bg); border: 1px solid var(--line);
+    border-radius: 12px; padding: 22px; display: flex; gap: 16px;
+    align-items: flex-start; transition: border-color 0.3s, transform 0.3s;
+  }
+  .cluster-card:hover { transform: translateY(-3px); }
+  .cluster-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+  .cluster-name { font-family: 'DM Sans', sans-serif; font-weight: 500; font-size: 0.92rem; margin-bottom: 6px; }
+  .cluster-desc { font-size: 0.82rem; color: var(--grey); line-height: 1.6; }
+
+  /* PROTOTYPE */
+  #prototype { background: linear-gradient(to bottom, #111827, var(--navy)); }
+  #prototype .section-eyebrow { color: #a0b4c8; }
+  #prototype .section-eyebrow::before { background: #a0b4c8; }
+  #prototype .section-divider { background: #a0b4c8; }
+
+  .blueprint-table { width: 100%; border-collapse: separate; border-spacing: 0; margin-top: 32px; border-radius: 12px; overflow: hidden; }
+  .blueprint-table thead th {
+    background: var(--navy-mid); font-family: 'DM Mono', monospace;
+    font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase;
+    padding: 14px 18px; text-align: left; border-bottom: 1px solid var(--line);
+  }
+  .blueprint-table thead th:nth-child(1) { color: var(--grey); }
+  .blueprint-table thead th:nth-child(2) { color: var(--teal-light); }
+  .blueprint-table thead th:nth-child(3) { color: #6ca0d0; }
+  .blueprint-table thead th:nth-child(4) { color: #f08070; }
+  .blueprint-table tbody tr { border-bottom: 1px solid var(--line); transition: background 0.2s; }
+  .blueprint-table tbody tr:nth-child(odd) { background: var(--card-bg); }
+  .blueprint-table tbody tr:hover { background: #1e3050; }
+  .blueprint-table td { padding: 16px 18px; font-size: 0.86rem; color: var(--grey); line-height: 1.5; vertical-align: top; }
+  .blueprint-table td:first-child { font-family: 'DM Mono', monospace; font-size: 0.75rem; color: var(--off-white); letter-spacing: 0.06em; }
+
+  .swiss-cheese {
+    background: var(--card-bg); border: 1px solid var(--line);
+    border-radius: 16px; padding: 32px; margin-top: 40px;
+  }
+  .swiss-layers { display: flex; gap: 16px; align-items: stretch; margin-top: 24px; }
+  .swiss-layer {
+    flex: 1; border-radius: 10px; padding: 20px 16px;
+    position: relative; overflow: hidden; min-height: 140px;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    transition: transform 0.3s;
+  }
+  .swiss-layer:hover { transform: translateY(-4px); }
+  .swiss-layer-name { font-family: 'DM Mono', monospace; font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: white; }
+  .swiss-holes {
+    position: absolute; inset: 0; pointer-events: none;
+  }
+  .hole {
+    position: absolute; border-radius: 50%;
+    background: rgba(17,24,39,0.7);
+  }
+
+  .protocol-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 32px; }
+  .protocol-step {
+    border-radius: 14px; padding: 28px 24px;
+    position: relative; overflow: hidden; transition: transform 0.3s;
+  }
+  .protocol-step:hover { transform: translateY(-5px); }
+  .step-number {
+    font-family: 'Playfair Display', serif; font-size: 3rem;
+    font-weight: 900; opacity: 0.15; position: absolute;
+    top: 12px; right: 20px; line-height: 1;
+  }
+  .step-title { font-family: 'DM Mono', monospace; font-size: 0.72rem; letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 10px; }
+  .step-desc { font-size: 0.86rem; line-height: 1.6; opacity: 0.9; }
+
+  .metrics-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin-top: 32px; }
+  .metric-card {
+    background: var(--card-bg); border: 1px solid var(--line);
+    border-radius: 12px; padding: 20px 16px; text-align: center;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+  .metric-card:hover { border-color: rgba(42,127,127,0.4); transform: translateY(-3px); }
+  .metric-value { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 700; color: var(--teal-light); }
+  .metric-label { font-family: 'DM Mono', monospace; font-size: 0.62rem; color: var(--grey); letter-spacing: 0.08em; margin-top: 6px; text-transform: uppercase; }
+
+  /* DESIGNER FOOTER */
+  #designer {
+    background: var(--navy-mid); border-top: 1px solid var(--line);
+    padding: 80px 48px;
+  }
+  .designer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+  .designer-title { font-family: 'Playfair Display', serif; font-size: 2.2rem; font-weight: 700; line-height: 1.2; }
+  .designer-title em { color: var(--teal); font-style: italic; }
+  .designer-bio { font-size: 0.95rem; color: var(--grey); line-height: 1.8; margin-top: 20px; }
+  .competencies { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+  .competency {
+    font-family: 'DM Mono', monospace; font-size: 0.68rem;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 8px 16px; border-radius: 50px;
+    border: 1px solid rgba(42,127,127,0.4); color: var(--teal-light);
+    background: rgba(42,127,127,0.08); transition: all 0.25s;
+  }
+  .competency:hover { background: rgba(42,127,127,0.2); }
+  .footer-bottom {
+    border-top: 1px solid var(--line); margin-top: 60px; padding-top: 24px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .footer-copy { font-family: 'DM Mono', monospace; font-size: 0.65rem; color: var(--grey); letter-spacing: 0.08em; }
+
+  /* REVEAL ANIMATION */
+  .reveal {
+    opacity: 0; transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+
+  @keyframes fadeUp { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes scrollPulse { 0%,100%{opacity:0.3;transform:scaleY(0.6);transform-origin:top;} 50%{opacity:1;transform:scaleY(1);} }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    nav { padding: 18px 24px; }
+    section { padding: 70px 24px; }
+    .hero { padding: 0 24px 60px; }
+    .empathize-grid, .theatre-cards, .hmw-grid, .idea-clusters, .protocol-steps { grid-template-columns: 1fr; }
+    .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+    .designer-grid { grid-template-columns: 1fr; }
+    .swiss-layers { flex-wrap: wrap; }
+    .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">Nanny<span>NextDoor</span></a>
+  <ul class="nav-links">
+    <li><a href="#empathize">Empathize</a></li>
+    <li><a href="#define">Define</a></li>
+    <li><a href="#ideate">Ideate</a></li>
+    <li><a href="#prototype">Prototype</a></li>
+    <li><a href="#designer">Designer</a></li>
+  </ul>
+  <span class="nav-stage" id="navStage">01 — EMPATHIZE</span>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div style="position:relative;z-index:2;">
+    <p class="hero-eyebrow">Strategic Design Management · Service Resilience Case Study</p>
+    <h1 class="hero-title">Bridging the<br><em>Trust Gap</em><br>in Childcare.</h1>
+    <p class="hero-subtitle">A design thinking project exploring how high-stakes childcare services can remain 100% reliable — even when the technology fails.</p>
+    <div class="hero-meta">
+      <div class="hero-meta-item">
+        <span class="hero-meta-label">Project</span>
+        <span class="hero-meta-value">NannyNextDoor</span>
+      </div>
+      <div class="hero-meta-item">
+        <span class="hero-meta-label">Timeline</span>
+        <span class="hero-meta-value">Feb – Mar 2026</span>
+      </div>
+      <div class="hero-meta-item">
+        <span class="hero-meta-label">Sector</span>
+        <span class="hero-meta-value">High-Trust Childcare</span>
+      </div>
+      <div class="hero-meta-item">
+        <span class="hero-meta-label">Discipline</span>
+        <span class="hero-meta-value">Service Design</span>
+      </div>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    <span>scroll</span>
+  </div>
+</section>
+
+<!-- STAGE PILLS -->
+<div class="stage-nav reveal">
+  <a href="#empathize" class="stage-pill active" data-stage="empathize">01 Empathize</a>
+  <a href="#define" class="stage-pill" data-stage="define">02 Define</a>
+  <a href="#ideate" class="stage-pill" data-stage="ideate">03 Ideate</a>
+  <a href="#prototype" class="stage-pill" data-stage="prototype">04 Prototype & Test</a>
+</div>
+
+<!-- EMPATHIZE -->
+<section id="empathize">
+  <div class="section-eyebrow reveal">Stage 01 — Empathize</div>
+  <h2 class="section-title reveal reveal-delay-1">Understanding the<br>Parent's World</h2>
+  <div class="section-divider reveal reveal-delay-2"></div>
+
+  <div class="empathize-grid">
+    <div>
+      <div class="stat-cards reveal reveal-delay-1">
+        <div class="stat-card">
+          <div class="stat-card-icon">🏙️</div>
+          <div class="stat-card-value">High-Anxiety</div>
+          <div class="stat-card-label">Industry Type</div>
+        </div>
+        <div class="stat-card coral">
+          <div class="stat-card-icon">🔒</div>
+          <div class="stat-card-value">100% Safety</div>
+          <div class="stat-card-label">Core Need</div>
+        </div>
+        <div class="stat-card amber">
+          <div class="stat-card-icon">📱</div>
+          <div class="stat-card-value">App-Led</div>
+          <div class="stat-card-label">Service Model</div>
+        </div>
+        <div class="stat-card purple">
+          <div class="stat-card-icon">🤝</div>
+          <div class="stat-card-value">Trust Gap</div>
+          <div class="stat-card-label">Core Challenge</div>
+        </div>
+      </div>
+
+      <div style="margin-top:28px; background:var(--card-bg); border:1px solid var(--line); border-radius:14px; padding:24px;" class="reveal reveal-delay-2">
+        <div style="font-family:'DM Mono',monospace; font-size:0.68rem; color:var(--teal); letter-spacing:0.12em; margin-bottom:14px; text-transform:uppercase;">The Wicked Problem</div>
+        <p style="font-size:0.9rem; color:var(--grey); line-height:1.7;"><em style="color:var(--off-white);">How do you make a parent feel 100% safe leaving their child with a stranger found via an app?</em><br><br>This is not merely a UX problem — it is a systemic <strong style="color:var(--teal);">Trust Architecture</strong> challenge. We applied the Einstein Method: reframing the problem repeatedly until the true strategic intervention became clear.</p>
+      </div>
+    </div>
+
+    <div class="insight-list reveal reveal-delay-2">
+      <div class="insight-item">
+        <span class="insight-key">Primary User</span>
+        <span class="insight-val">Urban working parents, ages 28–42, juggling demanding careers and childcare logistics simultaneously.</span>
+      </div>
+      <div class="insight-item">
+        <span class="insight-key">Core Fear</span>
+        <span class="insight-val">The anxiety peaks at the exact moment of physical departure — handing over their child to an "unknown" professional.</span>
+      </div>
+      <div class="insight-item">
+        <span class="insight-key">Secondary User</span>
+        <span class="insight-val">Professional nannies seeking credibility, structured workflows, and dignified working conditions.</span>
+      </div>
+      <div class="insight-item">
+        <span class="insight-key">Context of Use</span>
+        <span class="insight-val">High-stress weekday mornings — distracted, time-pressed, emotionally vulnerable parents.</span>
+      </div>
+      <div class="insight-item">
+        <span class="insight-key">Trust Model</span>
+        <span class="insight-val">Deep skepticism of purely algorithmic signals. Ratings alone cannot bridge the emotional trust gap.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="theatre-section">
+    <div class="section-eyebrow reveal" style="margin-top:0;">Service Framework</div>
+    <h3 class="reveal" style="font-family:'Playfair Display',serif; font-size:1.6rem; font-weight:700; margin-bottom:4px;">The Theatre Metaphor</h3>
+    <p class="reveal" style="font-size:0.88rem; color:var(--grey);">Deconstructing the service into three operational layers for holistic management.</p>
+    <div class="theatre-cards">
+      <div class="theatre-card reveal reveal-delay-1">
+        <div class="theatre-badge badge-teal">Frontstage</div>
+        <h4>The User Experience</h4>
+        <p>The intuitive mobile app, the nanny's professional uniform, and real-time photo "Moments" — all the visible trust signals a parent encounters.</p>
+      </div>
+      <div class="theatre-card reveal reveal-delay-2">
+        <div class="theatre-badge badge-amber">Backstage</div>
+        <h4>The Internal Engine</h4>
+        <p>Advanced vetting logic, GPS geofencing for arrivals, and automated session-tracking — the invisible operational precision behind every session.</p>
+      </div>
+      <div class="theatre-card reveal reveal-delay-3">
+        <div class="theatre-badge badge-coral">Infrastructure</div>
+        <h4>Behind-the-Scenes</h4>
+        <p>24/7 Human Concierge support, liability insurance, and legal safety protocols — the critical safety net that never sleeps.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DEFINE -->
+<section id="define">
+  <div class="section-eyebrow reveal">Stage 02 — Define</div>
+  <h2 class="section-title reveal reveal-delay-1">Mapping the Emotional<br>Customer Journey</h2>
+  <div class="section-divider reveal reveal-delay-2"></div>
+
+  <div class="cjm-container reveal">
+    <div class="cjm-chart">
+      <div style="font-family:'DM Mono',monospace; font-size:0.68rem; color:var(--grey); letter-spacing:0.12em; text-transform:uppercase; margin-bottom:16px;">Parent Comfort Level — Across 6 Touchpoints</div>
+      <div class="cjm-svg-wrap">
+        <svg width="100%" height="100%" viewBox="0 0 800 180" preserveAspectRatio="none" id="cjmSvg">
+          <defs>
+            <linearGradient id="cjmGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#2a7f7f" stop-opacity="0.3"/>
+              <stop offset="100%" stop-color="#2a7f7f" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <!-- Grid lines -->
+          <line x1="0" y1="20" x2="800" y2="20" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+          <line x1="0" y1="80" x2="800" y2="80" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+          <line x1="0" y1="140" x2="800" y2="140" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+          <!-- Filled area -->
+          <path id="cjmArea" d="" fill="url(#cjmGrad)" opacity="0.6"/>
+          <!-- Curve -->
+          <path id="cjmLine" d="" fill="none" stroke="#2a7f7f" stroke-width="2.5" stroke-linecap="round"/>
+          <!-- Points drawn by JS -->
+          <g id="cjmPoints"></g>
+        </svg>
+      </div>
+      <div class="cjm-stages">
+        <div class="cjm-stage-label">Discovery</div>
+        <div class="cjm-stage-label">Booking</div>
+        <div class="cjm-stage-label">Pre-Arrival</div>
+        <div class="cjm-stage-label peak">Hand-off ⚠</div>
+        <div class="cjm-stage-label">Active Care</div>
+        <div class="cjm-stage-label">Return</div>
+      </div>
+      <div class="cjm-annotation">
+        <div class="annotation-dot"></div>
+        <div class="annotation-text"><strong>Peak Anxiety at Stage 4 (The Hand-off):</strong> The "Guilt/Worry" spike when the parent physically leaves the house. Service fix: the <strong>"10-Minute Peace-of-Mind Update"</strong> — a mandatory system prompt for the nanny to send a photo within 10 minutes of departure.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pov-card reveal">
+    <p>"An urban working parent needs a reliable, trust-verified childcare experience because the moment of physical separation from their child is the single highest-anxiety event in their workday — and no app feature has yet solved the emotional dimension of that handoff."</p>
+  </div>
+
+  <div style="margin-top:48px;">
+    <div class="section-eyebrow reveal">How Might We</div>
+    <h3 class="reveal" style="font-family:'Playfair Display',serif; font-size:1.5rem; font-weight:700; margin-bottom:4px;">Reframing as Opportunity</h3>
+    <div class="hmw-grid reveal">
+      <div class="hmw-card">
+        <div class="hmw-label">HMW 01</div>
+        <p>How might we make a parent feel <em>emotionally</em> safe — not just logically safe — during the first 10 minutes after leaving?</p>
+      </div>
+      <div class="hmw-card">
+        <div class="hmw-label">HMW 02</div>
+        <p>How might we design a service that remains 100% reliable even when the app, GPS, or internet connection fails?</p>
+      </div>
+      <div class="hmw-card">
+        <div class="hmw-label">HMW 03</div>
+        <p>How might we turn a service failure — like a late nanny — into a loyalty-strengthening moment for the parent?</p>
+      </div>
+      <div class="hmw-card">
+        <div class="hmw-label">HMW 04</div>
+        <p>How might we give professional nannies the tools to proactively manage parental anxiety throughout each session?</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- IDEATE -->
+<section id="ideate">
+  <div class="section-eyebrow reveal">Stage 03 — Ideate</div>
+  <h2 class="section-title reveal reveal-delay-1">Generating &<br>Mapping Solutions</h2>
+  <div class="section-divider reveal reveal-delay-2"></div>
+
+  <div class="mindmap-container reveal">
+    <div style="font-family:'DM Mono',monospace; font-size:0.68rem; color:var(--grey); letter-spacing:0.12em; text-transform:uppercase; margin-bottom:8px;">Interactive Ideation Mind Map — Hover to Explore</div>
+    <canvas class="mindmap-canvas" id="mindmapCanvas"></canvas>
+  </div>
+
+  <div class="idea-clusters" style="margin-top:32px;">
+    <div class="cluster-card reveal reveal-delay-1" style="border-color:rgba(42,127,127,0.3);">
+      <div class="cluster-dot" style="background:var(--teal);"></div>
+      <div>
+        <div class="cluster-name" style="color:var(--teal-light);">Trust Architecture</div>
+        <div class="cluster-desc">10-Minute Peace Update, Nanny uniform, real-time photo Moments — visible emotional confidence signals that bridge the gap between logic and feeling.</div>
+      </div>
+    </div>
+    <div class="cluster-card reveal reveal-delay-2" style="border-color:rgba(232,97,74,0.3);">
+      <div class="cluster-dot" style="background:var(--coral);"></div>
+      <div>
+        <div class="cluster-name" style="color:#f08070;">Fail-Safe Design</div>
+        <div class="cluster-desc">Physical Emergency Wallet Card, analogue meal/nap log, SMS Safe-Word — ensuring service continuity when technology fails.</div>
+      </div>
+    </div>
+    <div class="cluster-card reveal reveal-delay-3" style="border-color:rgba(245,166,35,0.3);">
+      <div class="cluster-dot" style="background:var(--amber);"></div>
+      <div>
+        <div class="cluster-name" style="color:#f5c060;">Recovery Protocol</div>
+        <div class="cluster-desc">Anticipate → Compensate → Humanize. The Late-Nanny Protocol leverages the Service Recovery Paradox to convert failure into loyalty.</div>
+      </div>
+    </div>
+    <div class="cluster-card reveal reveal-delay-4" style="border-color:rgba(139,94,163,0.3);">
+      <div class="cluster-dot" style="background:#8b5ea3;"></div>
+      <div>
+        <div class="cluster-name" style="color:#b07fd0;">Human Layer</div>
+        <div class="cluster-desc">24/7 Human Concierge, liability insurance, structured legal protocols — the invisible but critical safety net that machines cannot replace.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROTOTYPE -->
+<section id="prototype">
+  <div class="section-eyebrow reveal">Stage 04 — Prototype & Test</div>
+  <h2 class="section-title reveal reveal-delay-1">Resilient Service Blueprint<br>& Validation</h2>
+  <div class="section-divider reveal reveal-delay-2"></div>
+
+  <div class="reveal">
+    <div class="section-eyebrow" style="margin-top:0;">Service Blueprint</div>
+    <h3 style="font-family:'Playfair Display',serif; font-size:1.5rem; font-weight:700; margin-bottom:16px;">The Technical Heart</h3>
+    <table class="blueprint-table">
+      <thead>
+        <tr>
+          <th>Phase</th>
+          <th>Frontstage (Action)</th>
+          <th>Backstage (Logic)</th>
+          <th>Fail-Safe (Resilience)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Arrival</td>
+          <td>Opens door to Nanny</td>
+          <td>GPS triggers "On-Site" alert</td>
+          <td>Physical ID Card + SMS Safe-Word</td>
+        </tr>
+        <tr>
+          <td>Active Care</td>
+          <td>Receives photo update</td>
+          <td>Monitors data connectivity</td>
+          <td>Human call if no update in 20 min</td>
+        </tr>
+        <tr>
+          <td>Emergency</td>
+          <td>Hits "SOS" in-app</td>
+          <td>Alerts Dispatcher & Parents</td>
+          <td>Laminated Emergency Wallet Card</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Swiss Cheese -->
+  <div class="swiss-cheese reveal">
+    <div class="section-eyebrow" style="margin:0 0 8px;">Resilience Model</div>
+    <h3 style="font-family:'Playfair Display',serif; font-size:1.5rem; font-weight:700; margin-bottom:6px;">The Swiss Cheese Model</h3>
+    <p style="font-size:0.85rem; color:var(--grey); margin-bottom:0;">Each layer has holes — but together, no failure passes through all layers simultaneously.</p>
+    <div class="swiss-layers">
+      <div class="swiss-layer" style="background:rgba(42,127,127,0.75);">
+        <div class="swiss-holes">
+          <div class="hole" style="width:24px;height:24px;top:28px;left:22px;"></div>
+          <div class="hole" style="width:20px;height:20px;top:60px;left:44px;"></div>
+          <div class="hole" style="width:18px;height:18px;top:88px;left:18px;"></div>
+        </div>
+        <div class="swiss-layer-name">App Layer</div>
+      </div>
+      <div class="swiss-layer" style="background:rgba(245,166,35,0.75);">
+        <div class="swiss-holes">
+          <div class="hole" style="width:22px;height:22px;top:20px;left:30px;"></div>
+          <div class="hole" style="width:18px;height:18px;top:70px;left:12px;"></div>
+        </div>
+        <div class="swiss-layer-name">GPS & Alerts</div>
+      </div>
+      <div class="swiss-layer" style="background:rgba(232,97,74,0.75);">
+        <div class="swiss-holes">
+          <div class="hole" style="width:20px;height:20px;top:44px;left:28px;"></div>
+          <div class="hole" style="width:16px;height:16px;top:90px;left:46px;"></div>
+        </div>
+        <div class="swiss-layer-name">Human Concierge</div>
+      </div>
+      <div class="swiss-layer" style="background:rgba(106,155,94,0.75);">
+        <div class="swiss-holes">
+          <div class="hole" style="width:18px;height:18px;top:36px;left:20px;"></div>
+        </div>
+        <div class="swiss-layer-name">Wallet Card</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Late Nanny Protocol -->
+  <div style="margin-top:56px;">
+    <div class="section-eyebrow reveal">Service Recovery</div>
+    <h3 class="reveal" style="font-family:'Playfair Display',serif; font-size:1.5rem; font-weight:700; margin-bottom:6px;">The Late-Nanny Protocol</h3>
+    <p class="reveal" style="font-size:0.85rem; color:var(--grey); margin-bottom:0;">Total Loyalty = Initial Experience + (Quality of Recovery × Speed of Response)</p>
+    <div class="protocol-steps">
+      <div class="protocol-step reveal reveal-delay-1" style="background:rgba(42,127,127,0.2); border:1px solid rgba(42,127,127,0.3);">
+        <div class="step-number" style="color:var(--teal);">1</div>
+        <div class="step-title" style="color:var(--teal-light);">Anticipate</div>
+        <div class="step-desc" style="color:var(--grey);">System pings the parent <em>before</em> the lateness occurs — turning reactive crisis into proactive communication.</div>
+      </div>
+      <div class="protocol-step reveal reveal-delay-2" style="background:rgba(245,166,35,0.15); border:1px solid rgba(245,166,35,0.3);">
+        <div class="step-number" style="color:var(--amber);">2</div>
+        <div class="step-title" style="color:#f5c060;">Compensate</div>
+        <div class="step-desc" style="color:var(--grey);">Automatic 30-minute credit applied instantly — no friction, no forms, no waiting for goodwill.</div>
+      </div>
+      <div class="protocol-step reveal reveal-delay-3" style="background:rgba(106,155,94,0.15); border:1px solid rgba(106,155,94,0.3);">
+        <div class="step-number" style="color:#6a9b5e;">3</div>
+        <div class="step-title" style="color:#90c080;">Humanize</div>
+        <div class="step-desc" style="color:var(--grey);">A Concierge calls to offer a backup nanny or confirm the new ETA — a human voice in a digital panic.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Metrics -->
+  <div style="margin-top:56px;" class="reveal">
+    <div class="section-eyebrow" style="margin-top:0;">Validation</div>
+    <h3 style="font-family:'Playfair Display',serif; font-size:1.5rem; font-weight:700; margin-bottom:20px;">Testing Metrics & KPIs</h3>
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-value">&gt;95%</div>
+        <div class="metric-label">10-Min Update Compliance</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value">4.5/5</div>
+        <div class="metric-label">Parent Anxiety Score</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value">+25pts</div>
+        <div class="metric-label">Recovery NPS Lift</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value">&lt;3%</div>
+        <div class="metric-label">Fail-Safe Activation</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value">&lt;90s</div>
+        <div class="metric-label">SOS Response Time</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DESIGNER -->
+<section id="designer">
+  <div class="designer-grid">
+    <div>
+      <div class="section-eyebrow reveal" style="color:var(--teal);">About the Designer</div>
+      <h2 class="designer-title reveal reveal-delay-1">The <em>Invisible Backstage</em><br>is where value lives.</h2>
+      <p class="designer-bio reveal reveal-delay-2">I am a Strategic Design Manager focused on the systems and structures that most designers never see. My approach prioritises Resilient Ecosystems over simple "Happy Path" designs. I believe the best services are those that remain reliable — and even build trust — precisely when the technology fails.</p>
+      <div class="competencies reveal reveal-delay-3">
+        <span class="competency">Service Blueprinting</span>
+        <span class="competency">Predictive Analytics</span>
+        <span class="competency">Trust Architecture</span>
+        <span class="competency">Minimalist Design</span>
+        <span class="competency">Resilient Ecosystems</span>
+      </div>
+    </div>
+    <div class="reveal reveal-delay-2">
+      <div style="background:var(--navy); border:1px solid var(--line); border-radius:16px; padding:32px;">
+        <div style="font-family:'DM Mono',monospace; font-size:0.68rem; color:var(--teal); letter-spacing:0.12em; text-transform:uppercase; margin-bottom:20px;">Project Summary</div>
+        <div style="display:flex; flex-direction:column; gap:16px;">
+          <div style="display:flex; justify-content:space-between; padding-bottom:14px; border-bottom:1px solid var(--line);">
+            <span style="font-size:0.82rem; color:var(--grey);">Project</span>
+            <span style="font-size:0.82rem; color:var(--off-white);">NannyNextDoor</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; padding-bottom:14px; border-bottom:1px solid var(--line);">
+            <span style="font-size:0.82rem; color:var(--grey);">Method</span>
+            <span style="font-size:0.82rem; color:var(--off-white);">Design Thinking</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; padding-bottom:14px; border-bottom:1px solid var(--line);">
+            <span style="font-size:0.82rem; color:var(--grey);">Framework</span>
+            <span style="font-size:0.82rem; color:var(--off-white);">Service Blueprinting</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; padding-bottom:14px; border-bottom:1px solid var(--line);">
+            <span style="font-size:0.82rem; color:var(--grey);">Resilience Model</span>
+            <span style="font-size:0.82rem; color:var(--off-white);">Swiss Cheese</span>
+          </div>
+          <div style="display:flex; justify-content:space-between;">
+            <span style="font-size:0.82rem; color:var(--grey);">Timeline</span>
+            <span style="font-size:0.82rem; color:var(--off-white);">Feb – Mar 2026</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span class="footer-copy">NannyNextDoor · Strategic Design Management · 2026</span>
+    <span class="footer-copy">High-Trust Childcare Services · Service Resilience Case Study</span>
+  </div>
+</section>
+
+<script>
+// Custom cursor
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx=0, my=0, rx=0, ry=0;
+document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; cursor.style.left=mx+'px'; cursor.style.top=my+'px'; });
+(function animRing(){ rx+=(mx-rx)*0.12; ry+=(my-ry)*0.12; ring.style.left=rx+'px'; ring.style.top=ry+'px'; requestAnimationFrame(animRing); })();
+document.querySelectorAll('a,button,.stat-card,.theatre-card,.hmw-card,.cluster-card,.metric-card').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{ ring.style.width='56px'; ring.style.height='56px'; ring.style.borderColor='var(--teal-light)'; });
+  el.addEventListener('mouseleave',()=>{ ring.style.width='36px'; ring.style.height='36px'; ring.style.borderColor='var(--teal-light)'; });
+});
+
+// Nav scroll
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', ()=>{
+  navbar.classList.toggle('scrolled', window.scrollY>60);
+  const sections = ['empathize','define','ideate','prototype'];
+  const labels = ['01 — EMPATHIZE','02 — DEFINE','03 — IDEATE','04 — PROTOTYPE'];
+  for(let i=sections.length-1;i>=0;i--){
+    const s=document.getElementById(sections[i]);
+    if(s && window.scrollY >= s.offsetTop-200){ document.getElementById('navStage').textContent=labels[i]; break; }
+  }
+});
+
+// Reveal on scroll
+const reveals = document.querySelectorAll('.reveal');
+const obs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); });
+},{threshold:0.1});
+reveals.forEach(r=>obs.observe(r));
+
+// CJM SVG curve
+(function drawCJM(){
+  const svg = document.getElementById('cjmSvg');
+  if(!svg) return;
+  const W=800, H=170;
+  const emotions=[0.78,0.56,0.42,0.08,0.72,0.92];
+  const xs=emotions.map((_,i)=>60+i*(W-100)/5);
+  const ys=emotions.map(e=>H-20-(e*(H-40)));
+  // Curve path
+  let d=`M ${xs[0]} ${ys[0]}`;
+  for(let i=1;i<xs.length;i++){
+    const mx=(xs[i-1]+xs[i])/2;
+    d+=` C ${mx} ${ys[i-1]} ${mx} ${ys[i]} ${xs[i]} ${ys[i]}`;
+  }
+  document.getElementById('cjmLine').setAttribute('d',d);
+  // Area path
+  let da=`M ${xs[0]} ${H} L ${xs[0]} ${ys[0]}`;
+  for(let i=1;i<xs.length;i++){
+    const mx=(xs[i-1]+xs[i])/2;
+    da+=` C ${mx} ${ys[i-1]} ${mx} ${ys[i]} ${xs[i]} ${ys[i]}`;
+  }
+  da+=` L ${xs[xs.length-1]} ${H} Z`;
+  document.getElementById('cjmArea').setAttribute('d',da);
+  // Points
+  const g=document.getElementById('cjmPoints');
+  xs.forEach((x,i)=>{
+    const y=ys[i];
+    const isMin=emotions[i]===Math.min(...emotions);
+    const isMax=emotions[i]===Math.max(...emotions);
+    const col=isMin?'#e8614a':isMax?'#f5a623':'#2a7f7f';
+    const circle=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    circle.setAttribute('cx',x); circle.setAttribute('cy',y); circle.setAttribute('r','6');
+    circle.setAttribute('fill',col);
+    g.appendChild(circle);
+    if(isMin){
+      const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+      line.setAttribute('x1',x); line.setAttribute('y1',y-8);
+      line.setAttribute('x2',x); line.setAttribute('y2',y-28);
+      line.setAttribute('stroke','#e8614a'); line.setAttribute('stroke-width','1.5');
+      line.setAttribute('stroke-dasharray','4,3');
+      g.appendChild(line);
+    }
+  });
+})();
+
+// Mind Map Canvas
+(function drawMindMap(){
+  const canvas=document.getElementById('mindmapCanvas');
+  if(!canvas) return;
+  const dpr=window.devicePixelRatio||1;
+  const W=canvas.offsetWidth, H=420;
+  canvas.width=W*dpr; canvas.height=H*dpr;
+  canvas.style.width=W+'px'; canvas.style.height=H+'px';
+  const ctx=canvas.getContext('2d');
+  ctx.scale(dpr,dpr);
+  const cx=W/2, cy=H/2;
+
+  const branches=[
+    {label:'Trust\nArchitecture', col:'#2a7f7f', children:['10-Min\nUpdate','Nanny\nUniform','Photo\nMoments']},
+    {label:'Fail-Safe\nDesign',   col:'#e8614a', children:['Wallet\nCard','Analogue\nLog','SMS\nSafe-Word']},
+    {label:'Recovery\nProtocol', col:'#f5a623', children:['Auto\nCredit','Concierge\nCall','Anticipate']},
+    {label:'Tech\nBackstage',    col:'#6a9b5e', children:['GPS\nGeofence','Session\nTrack','SOS Alert']},
+    {label:'Human\nLayer',       col:'#8b5ea3', children:['24/7\nConcierge','Insurance','Vetting']},
+    {label:'Service\nTheatre',   col:'#2a6496', children:['Frontstage','Backstage','Infra']},
+  ];
+
+  let hovered=-1;
+  const r1=95, r2=175;
+  const n=branches.length;
+
+  function draw(hov){
+    ctx.clearRect(0,0,W,H);
+    // BG
+    ctx.fillStyle='rgba(22,32,53,0)';
+    ctx.fillRect(0,0,W,H);
+
+    branches.forEach((b,i)=>{
+      const a=((i/n)*Math.PI*2)-Math.PI/2;
+      const bx=cx+r1*Math.cos(a), by=cy+r1*Math.sin(a);
+      const scale=hov===i?1.08:1;
+
+      // Branch line
+      ctx.beginPath();
+      ctx.moveTo(cx,cy); ctx.lineTo(bx,by);
+      ctx.strokeStyle=b.col+(hov===i?'ff':'99');
+      ctx.lineWidth=hov===i?2.5:1.5;
+      ctx.stroke();
+
+      // Branch node
+      ctx.save();
+      ctx.translate(bx,by);
+      ctx.scale(scale,scale);
+      ctx.fillStyle=b.col;
+      roundRect(ctx,-38,-22,76,44,8);
+      ctx.fill();
+      ctx.fillStyle='white';
+      ctx.font=`500 ${hov===i?8.5:7.5}px DM Sans`;
+      ctx.textAlign='center';
+      const lines=b.label.split('\n');
+      lines.forEach((l,li)=>ctx.fillText(l,0,(li-(lines.length-1)/2)*12));
+      ctx.restore();
+
+      // Children
+      b.children.forEach((child,ci)=>{
+        const spread=30;
+        const ca=a+((ci-(b.children.length-1)/2)*(spread*Math.PI/180));
+        const chx=cx+r2*Math.cos(ca), chy=cy+r2*Math.sin(ca);
+        ctx.beginPath();
+        ctx.moveTo(bx,by); ctx.lineTo(chx,chy);
+        ctx.strokeStyle=b.col+'55'; ctx.lineWidth=1;
+        ctx.stroke();
+        // Child node
+        ctx.fillStyle=b.col+'28';
+        roundRect(ctx,chx-28,chy-15,56,30,5);
+        ctx.fill();
+        ctx.strokeStyle=b.col+'66'; ctx.lineWidth=0.8;
+        roundRect(ctx,chx-28,chy-15,56,30,5);
+        ctx.stroke();
+        ctx.fillStyle='#c8d8e8';
+        ctx.font='6.5px DM Sans'; ctx.textAlign='center';
+        const cl=child.split('\n');
+        cl.forEach((l,li)=>ctx.fillText(l,chx,chy+3+(li-(cl.length-1)/2)*9));
+      });
+    });
+
+    // Central node
+    ctx.beginPath();
+    ctx.arc(cx,cy,40,0,Math.PI*2);
+    ctx.fillStyle='#1a2b4a'; ctx.fill();
+    ctx.strokeStyle='rgba(42,127,127,0.6)'; ctx.lineWidth=1.5; ctx.stroke();
+    ctx.fillStyle='white';
+    ctx.font='bold 13px Playfair Display'; ctx.textAlign='center';
+    ctx.fillText('IDEATE',cx,cy+5);
+    ctx.font='6.5px DM Sans'; ctx.fillStyle='#8a9bb0';
+    ctx.fillText('NannyNextDoor',cx,cy+20);
+  }
+
+  function roundRect(ctx,x,y,w,h,r){
+    ctx.beginPath();
+    ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y);
+    ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+    ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+    ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+    ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y);
+    ctx.closePath();
+  }
+
+  canvas.addEventListener('mousemove',e=>{
+    const rect=canvas.getBoundingClientRect();
+    const mx=e.clientX-rect.left, my=e.clientY-rect.top;
+    let found=-1;
+    branches.forEach((b,i)=>{
+      const a=((i/n)*Math.PI*2)-Math.PI/2;
+      const bx=cx+r1*Math.cos(a), by=cy+r1*Math.sin(a);
+      if(Math.abs(mx-bx)<40&&Math.abs(my-by)<25) found=i;
+    });
+    if(found!==hovered){ hovered=found; draw(hovered); }
+  });
+  canvas.addEventListener('mouseleave',()=>{ hovered=-1; draw(-1); });
+  draw(-1);
+  // Redraw on resize
+  window.addEventListener('resize',()=>{
+    const nW=canvas.offsetWidth;
+    canvas.width=nW*dpr; canvas.height=H*dpr;
+    canvas.style.width=nW+'px';
+    ctx.scale(dpr,dpr);
+    draw(hovered);
+  });
+})();
+</script>
+</body>
+</html>
