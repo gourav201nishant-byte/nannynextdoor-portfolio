@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:wght@300;400;600&family=Crimson+Pro:ital,wght@0,300;1,300&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --iron: #1a1714;
+    --ember: #c4521a;
+    --ash: #8a7e72;
+    --cream: #f5efe6;
+    --roast: #3d2b1f;
+    --gold: #b8923a;
+  }
+
+  body {
+    background: var(--iron);
+    color: var(--cream);
+    font-family: 'Crimson Pro', serif;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  .grain {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.04;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    background-size: 200px;
+  }
+
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 4rem 2rem;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 60%, #3d1a0a33 0%, transparent 70%);
+  }
+
+  .fe-symbol {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(6rem, 18vw, 14rem);
+    font-weight: 300;
+    letter-spacing: -0.05em;
+    color: transparent;
+    -webkit-text-stroke: 1px var(--ember);
+    line-height: 0.9;
+    opacity: 0;
+    animation: rise 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.2s forwards;
+    position: relative;
+    z-index: 2;
+  }
+
+  .wordmark {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.2rem, 6vw, 4.5rem);
+    font-weight: 400;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--cream);
+    margin-top: -0.2em;
+    opacity: 0;
+    animation: rise 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.5s forwards;
+    position: relative;
+    z-index: 2;
+  }
+
+  .wordmark em {
+    font-style: italic;
+    color: var(--ember);
+  }
+
+  .rule {
+    width: 80px;
+    height: 1px;
+    background: var(--ember);
+    margin: 2rem auto;
+    opacity: 0;
+    animation: rise 1s ease 0.8s forwards;
+    position: relative;
+    z-index: 2;
+  }
+
+  .tagline {
+    font-family: 'Crimson Pro', serif;
+    font-style: italic;
+    font-weight: 300;
+    font-size: clamp(1.1rem, 3vw, 1.6rem);
+    color: var(--ash);
+    letter-spacing: 0.04em;
+    max-width: 500px;
+    line-height: 1.8;
+    opacity: 0;
+    animation: rise 1.2s ease 1s forwards;
+    position: relative;
+    z-index: 2;
+  }
+
+  .iron-ring {
+    position: absolute;
+    width: 600px;
+    height: 600px;
+    border: 1px solid rgba(196, 82, 26, 0.08);
+    border-radius: 50%;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    animation: slowRotate 40s linear infinite;
+  }
+
+  .iron-ring-2 {
+    position: absolute;
+    width: 800px;
+    height: 800px;
+    border: 1px solid rgba(196, 82, 26, 0.05);
+    border-radius: 50%;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    animation: slowRotate 60s linear infinite reverse;
+  }
+
+  .section {
+    padding: 5rem 2rem;
+    max-width: 900px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 2;
+  }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    margin-bottom: 4rem;
+  }
+
+  .divider-line {
+    flex: 1;
+    height: 1px;
+    background: rgba(196, 82, 26, 0.2);
+  }
+
+  .divider-symbol {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.2rem;
+    color: var(--ember);
+    letter-spacing: 0.2em;
+  }
+
+  .pillar-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 2px;
+    margin-top: 3rem;
+  }
+
+  .pillar {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(196, 82, 26, 0.12);
+    padding: 2.5rem 2rem;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .pillar.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .pillar:hover {
+    background: rgba(196, 82, 26, 0.05);
+    border-color: rgba(196, 82, 26, 0.3);
+  }
+
+  .pillar-number {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 3rem;
+    font-weight: 300;
+    color: rgba(196, 82, 26, 0.25);
+    line-height: 1;
+    margin-bottom: 1rem;
+  }
+
+  .pillar-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--cream);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+  }
+
+  .pillar-text {
+    font-size: 1rem;
+    color: var(--ash);
+    line-height: 1.8;
+    font-weight: 300;
+  }
+
+  .story-section {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: 4rem;
+    align-items: center;
+  }
+
+  @media (max-width: 600px) {
+    .story-section { grid-template-columns: 1fr; gap: 2rem; }
+  }
+
+  .story-element {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(5rem, 15vw, 10rem);
+    font-weight: 300;
+    color: transparent;
+    -webkit-text-stroke: 0.5px rgba(196, 82, 26, 0.4);
+    line-height: 1;
+    text-align: center;
+  }
+
+  .story-text h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.6rem, 3vw, 2.4rem);
+    font-weight: 400;
+    color: var(--cream);
+    margin-bottom: 1.5rem;
+    line-height: 1.3;
+  }
+
+  .story-text h2 em {
+    font-style: italic;
+    color: var(--ember);
+  }
+
+  .story-text p {
+    font-size: 1.05rem;
+    color: var(--ash);
+    line-height: 2;
+    font-weight: 300;
+    margin-bottom: 1rem;
+  }
+
+  .cta-bar {
+    text-align: center;
+    padding: 5rem 2rem;
+    border-top: 1px solid rgba(196, 82, 26, 0.15);
+    position: relative;
+    z-index: 2;
+  }
+
+  .cta-label {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.5rem, 7vw, 5rem);
+    font-weight: 300;
+    color: var(--cream);
+    letter-spacing: -0.02em;
+    margin-bottom: 1.5rem;
+  }
+
+  .cta-sub {
+    font-size: 1rem;
+    color: var(--ash);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    font-weight: 300;
+  }
+
+  .cta-button {
+    display: inline-block;
+    margin-top: 2.5rem;
+    padding: 0.85rem 2.5rem;
+    border: 1px solid var(--ember);
+    color: var(--ember);
+    font-family: 'Playfair Display', serif;
+    font-size: 0.9rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    background: transparent;
+    transition: all 0.3s ease;
+  }
+
+  .cta-button:hover {
+    background: var(--ember);
+    color: var(--iron);
+  }
+
+  .footer-mark {
+    text-align: center;
+    padding: 2rem;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.85rem;
+    color: rgba(138, 126, 114, 0.4);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    position: relative;
+    z-index: 2;
+  }
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes slowRotate {
+    from { transform: translate(-50%, -50%) rotate(0deg); }
+    to { transform: translate(-50%, -50%) rotate(360deg); }
+  }
+</style>
+</head>
+<body>
+<div class="grain"></div>
+
+<section class="hero">
+  <div class="iron-ring"></div>
+  <div class="iron-ring-2"></div>
+  <div class="fe-symbol">Fe</div>
+  <div class="wordmark">Feb<em>r</em>ewery</div>
+  <div class="rule"></div>
+  <p class="tagline">Where the science of iron meets the art of the brew.</p>
+</section>
+
+<section class="section">
+  <div class="divider">
+    <div class="divider-line"></div>
+    <div class="divider-symbol">✦ THE CRAFT ✦</div>
+    <div class="divider-line"></div>
+  </div>
+  <div class="pillar-grid" id="pillars">
+    <div class="pillar">
+      <div class="pillar-number">01</div>
+      <div class="pillar-title">Cast Iron Roast</div>
+      <p class="pillar-text">Every bean is roasted in cast iron — coaxing out deeper, richer flavors through the patient transfer of ancient heat.</p>
+    </div>
+    <div class="pillar">
+      <div class="pillar-number">02</div>
+      <div class="pillar-title">Forged Aroma</div>
+      <p class="pillar-text">Iron radiates heat evenly, uniformly unlocking the aromatic oils within each bean — no shortcuts, no shortcuts ever.</p>
+    </div>
+    <div class="pillar">
+      <div class="pillar-number">03</div>
+      <div class="pillar-title">Brewed with Science</div>
+      <p class="pillar-text">Fe is more than a name. It's our philosophy — precision chemistry, elemental thinking, crafted into every single cup.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="divider">
+    <div class="divider-line"></div>
+    <div class="divider-symbol">✦ OUR STORY ✦</div>
+    <div class="divider-line"></div>
+  </div>
+  <div class="story-section">
+    <div class="story-element">Fe</div>
+    <div class="story-text">
+      <h2>Born from the <em>periodic table</em></h2>
+      <p>Iron — element 26, symbol Fe — has shaped civilizations. It forged tools, built railways, and now, it brews your morning ritual.</p>
+      <p>At Febrewery, we named ourselves after the element that gives our process its soul. The cast iron skillet is our kiln. The roast is our alchemy. The cup is our craft.</p>
+      <p>Heat. Patience. Passion. Every cup, forged.</p>
+    </div>
+  </div>
+</section>
+
+<div class="cta-bar">
+  <div class="cta-label">Every cup, forged.</div>
+  <div class="cta-sub">Coffee House · Craft Roastery</div>
+  <button class="cta-button" onclick="sendPrompt('Tell me about Febrewery\'s menu and signature drinks')">Explore the menu ↗</button>
+</div>
+
+<div class="footer-mark">Febrewery Coffee House &nbsp;·&nbsp; Fe + Brewery &nbsp;·&nbsp; Iron & Art</div>
+
+<script>
+  const pillars = document.querySelectorAll('.pillar');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 150);
+      }
+    });
+  }, { threshold: 0.15 });
+  pillars.forEach(p => observer.observe(p));
+</script>
+</body>
+</html>
